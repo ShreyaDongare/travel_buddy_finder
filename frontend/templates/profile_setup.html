@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Travel Profile - TravelBuddy{% endblock %}
+{% block content %}
+<div class="page"><div class="container" style="max-width:800px">
+  <div class="text-center">
+    <h2 class="heading" style="font-size:1.8rem">Your Travel Profile</h2>
+    <p class="text-muted">The more you fill in, the better your matches will be</p>
+    <div class="steps">
+      <div class="step done"><div class="step-num">✓</div><span>Account</span></div>
+      <div class="step-line"></div>
+      <div class="step active"><div class="step-num">2</div><span>Travel Profile</span></div>
+    </div>
+  </div>
+
+  <form method="POST">
+    <div class="card mb-2">
+      <div class="card-head"><span>🗺️</span><h3>Trip Destination</h3></div>
+      <div class="card-body">
+        <div class="form-grid-3">
+          <div class="form-group"><label class="form-label">Country *</label><input type="text" name="dest_country" class="form-control" placeholder="Indonesia" required></div>
+          <div class="form-group"><label class="form-label">City *</label><input type="text" name="dest_city" class="form-control" placeholder="Bali" required></div>
+          <div class="form-group"><label class="form-label">Region</label><input type="text" name="dest_region" class="form-control" placeholder="Southeast Asia"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Departure Date *</label><input type="date" name="date_from" class="form-control" required></div>
+          <div class="form-group"><label class="form-label">Return Date *</label><input type="date" name="date_to" class="form-control" required></div>
+        </div>
+        <div class="form-group"><label class="form-label">Trip Purpose</label>
+          <select name="trip_purpose" class="form-select">
+            <option value="vacation">🏖️ Vacation</option><option value="workation">💻 Workation</option>
+            <option value="study">📚 Study / Exchange</option><option value="spiritual">🧘 Spiritual</option>
+            <option value="volunteer">🤝 Volunteering</option><option value="other">🌍 Other</option>
+          </select></div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div class="card-head"><span>💰</span><h3>Budget (USD)</h3></div>
+      <div class="card-body">
+        <div id="budget_display" class="budget-display">$0 — $0</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Minimum ($)</label><input type="number" id="budget_min" name="budget_min" class="form-control" value="500" min="0"></div>
+          <div class="form-group"><label class="form-label">Maximum ($)</label><input type="number" id="budget_max" name="budget_max" class="form-control" value="2000" min="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div class="card-head"><span>🎒</span><h3>Travel Style &amp; Preferences</h3></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Travel Style *</label>
+            <select name="travel_style" class="form-select" required>
+              <option value="">Select style</option>
+              <option value="adventure">🧗 Adventure</option><option value="cultural">🏛️ Cultural</option>
+              <option value="leisure">🏖️ Leisure</option><option value="backpacking">🎒 Backpacking</option>
+              <option value="luxury">💎 Luxury</option><option value="spiritual">🧘 Spiritual</option>
+              <option value="eco">🌿 Eco Travel</option><option value="workation">💻 Workation</option>
+            </select></div>
+          <div class="form-group"><label class="form-label">Accommodation *</label>
+            <select name="accommodation" class="form-select" required>
+              <option value="">Select</option>
+              <option value="hostel">🏠 Hostel</option><option value="hotel">🏨 Hotel</option>
+              <option value="airbnb">🏡 Airbnb</option><option value="camping">⛺ Camping</option>
+              <option value="resort">🌴 Resort</option><option value="guesthouse">🛖 Guesthouse</option>
+              <option value="any">🤷 No preference</option>
+            </select></div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group"><label class="form-label">Pace</label>
+            <select name="pace" class="form-select"><option value="slow">🐢 Slow</option><option value="moderate" selected>🚶 Moderate</option><option value="fast">⚡ Fast</option></select></div>
+          <div class="form-group"><label class="form-label">Group Size (max)</label>
+            <select name="group_max" class="form-select"><option value="2">2 people</option><option value="3">3 people</option><option value="4" selected>4 people</option><option value="6">6 people</option></select></div>
+          <div class="form-group"><label class="form-label">Experience</label>
+            <select name="experience" class="form-select"><option value="beginner">🌱 Beginner</option><option value="intermediate" selected>🌍 Intermediate</option><option value="expert">🏆 Expert</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Diet</label>
+            <select name="diet" class="form-select"><option value="any">🍽️ No restrictions</option><option value="vegetarian">🥗 Vegetarian</option><option value="vegan">🌱 Vegan</option><option value="halal">☪️ Halal</option><option value="kosher">✡️ Kosher</option></select></div>
+          <div class="form-group"><label class="form-label">Smoking</label>
+            <select name="smoking" class="form-select"><option value="no">🚭 Non-smoker</option><option value="occasionally">🚬 Occasionally</option><option value="yes">🚬 Smoker</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Alcohol</label>
+            <select name="alcohol" class="form-select"><option value="no">🚫 Non-drinker</option><option value="occasionally">🥂 Occasionally</option><option value="yes">🍺 Drinker</option></select></div>
+          <div class="form-group"><label class="form-label">Languages Spoken</label><input type="text" name="languages" class="form-control" placeholder="English, Hindi, Marathi..."></div>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" name="pet_friendly"> 🐾 Pet friendly</label>
+          <label><input type="checkbox" name="child_friendly"> 👶 Child friendly</label>
+          <label><input type="checkbox" name="night_owl"> 🦉 Night owl</label>
+          <label><input type="checkbox" name="early_bird"> 🌅 Early bird</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div class="card-head"><span>❤️</span><h3>Interests (select all that apply)</h3></div>
+      <div class="card-body"><div class="interest-grid">
+        {% set all_interests = [('hiking','🥾 Hiking'),('photography','📷 Photography'),('food','🍜 Food'),('beaches','🏖️ Beaches'),('nightlife','🎉 Nightlife'),('museums','🏛️ Museums'),('surfing','🏄 Surfing'),('yoga','🧘 Yoga'),('history','📜 History'),('shopping','🛍️ Shopping'),('cycling','🚴 Cycling'),('art','🎨 Art'),('wildlife','🦁 Wildlife'),('camping','⛺ Camping'),('diving','🤿 Diving'),('music','🎵 Music'),('meditation','☯️ Meditation'),('roadtrip','🚗 Road Trips'),('dancing','💃 Dancing'),('anime','🎌 Anime'),('sports','⚽ Sports'),('cooking','🍳 Cooking'),('reading','📚 Reading'),('film','🎬 Films')] %}
+        {% for val, lbl in all_interests %}
+        <div class="interest-item"><input type="checkbox" id="int_{{ val }}" name="interests" value="{{ val }}"><label for="int_{{ val }}">{{ lbl }}</label></div>
+        {% endfor %}
+      </div></div>
+    </div>
+
+    <button type="submit" class="btn btn-gold btn-full btn-lg">✦ Save Profile &amp; Find Matches</button>
+  </form>
+</div></div>
+{% endblock %}

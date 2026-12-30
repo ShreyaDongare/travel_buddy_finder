@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - TravelBuddy{% endblock %}
+{% block content %}
+<div class="page"><div class="container">
+
+  <div class="d-flex align-center gap-2 mb-3">
+    <div class="avatar av-lg">{{ session.uname[0].upper() }}</div>
+    <div>
+      <h2 class="heading" style="font-size:1.5rem">Hey, {{ session.uname.split()[0] }}! 👋</h2>
+      <p class="text-muted">{% if profile %}Traveling to <span class="text-coral fw-bold">{{ profile.destination_city }}, {{ profile.destination_country }}</span>{% else %}Complete your travel profile to see matches{% endif %}</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num text-coral">{{ matches|length }}</div><div class="stat-lbl">Matches Found</div></div>
+    <div class="stat-box"><div class="stat-num text-gold">{{ req_count }}</div><div class="stat-lbl">Pending Requests</div></div>
+    <div class="stat-box"><div class="stat-num text-mint">{{ buddy_count }}</div><div class="stat-lbl">Travel Buddies</div></div>
+    <div class="stat-box"><div class="stat-num text-violet">{{ user_interests|length }}</div><div class="stat-lbl">Interests Listed</div></div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- sidebar -->
+    <div class="side-stack">
+      <div class="card">
+        <div class="card-head"><span>🗺️</span><h3>My Trip</h3><a href="{{ url_for('profile_setup') }}" class="btn btn-ghost btn-sm" style="margin-left:auto">Edit</a></div>
+        <div class="card-body">
+        {% if profile %}
+          <div style="display:flex;flex-direction:column;gap:.8rem">
+            <div><div class="mini-label">Destination</div><div class="fw-bold">📍 {{ profile.destination_city }}, {{ profile.destination_country }}</div></div>
+            <div><div class="mini-label">Dates</div><div style="font-size:.88rem">📅 {{ profile.travel_date_from }} → {{ profile.travel_date_to }}</div></div>
+            <div><div class="mini-label">Budget</div><div class="text-gold fw-bold" style="font-size:.88rem">💰 ${{ "{:,.0f}".format(profile.budget_min) }}–${{ "{:,.0f}".format(profile.budget_max) }}</div></div>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+              {% if profile.travel_style %}<span class="tag tag-coral">{{ profile.travel_style.title() }}</span>{% endif %}
+              {% if profile.travel_pace %}<span class="tag tag-violet">{{ profile.travel_pace.title() }}</span>{% endif %}
+              {% if profile.experience_level %}<span class="tag tag-mint">{{ profile.experience_level.title() }}</span>{% endif %}
+            </div>
+            {% if user_interests %}<div style="display:flex;flex-wrap:wrap;gap:.3rem">{% for i in user_interests[:6] %}<span class="tag tag-sky">{{ i }}</span>{% endfor %}</div>{% endif %}
+          </div>
+        {% else %}
+          <div class="empty" style="padding:1.5rem 0"><p class="mb-2">No trip profile yet.</p><a href="{{ url_for('profile_setup') }}" class="btn btn-coral btn-sm">+ Add Profile</a></div>
+        {% endif %}
+        </div>
+      </div>
+      <div class="card"><div class="card-body" style="display:flex;flex-direction:column;gap:.6rem">
+        <a href="{{ url_for('requests_page') }}" class="btn btn-ghost btn-full">📬 Buddy Requests {% if req_count > 0 %}<span class="nav-badge">{{ req_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('buddies') }}" class="btn btn-ghost btn-full">👥 My Buddies ({{ buddy_count }})</a>
+      </div></div>
+    </div>
+
+    <!-- main -->
+    <div class="main-stack">
+      <div class="ai-panel">
+        <div class="d-flex align-center gap-2">
+          <span style="font-size:1.5rem">🤖</span>
+          <div><h3 class="heading" style="font-size:1rem">TravelBuddy AI</h3><p class="text-muted">Powered by LLaMA 3.3 via Groq</p></div>
+        </div>
+        <div class="ai-btns">
+          <button class="btn btn-ghost btn-sm" onclick="getAiAdvice('tips')">💡 Travel Tips</button>
+          <button class="btn btn-ghost btn-sm" onclick="getAiAdvice('budget')">💰 Budget Guide</button>
+          <button class="btn btn-ghost btn-sm" onclick="getAiAdvice('safety')">🛡️ Safety Tips</button>
+          <button class="btn btn-outline btn-sm" id="summary-btn" onclick="generateSummary()">✦ AI Profile Bio</button>
+        </div>
+        <div class="ai-ask">
+          <input type="text" id="ai-question" class="form-control" placeholder="Ask anything about your destination...">
+          <button class="btn btn-coral btn-sm" onclick="askCustomQuestion()">Ask</button>
+        </div>
+        <div id="ai-loader" class="ai-loading"><span class="dot-pulse"><span></span><span></span><span></span></span> AI is thinking...</div>
+        <div id="ai-resp" class="ai-response" style="display:none"></div>
+        <div id="ai-summary-box" style="display:none;margin-top:.75rem">
+          <div class="mini-label text-violet fw-bold">✦ Your AI-generated profile bio</div>
+          <div id="ai-summary-text" class="ai-response"></div>
+        </div>
+      </div>
+
+      {% if profile %}
+      <div class="card">
+        <div class="card-head"><span>📋</span><h3>AI Itinerary Builder</h3></div>
+        <div class="card-body">
+          <div class="d-flex align-center gap-2 mb-2">
+            <label class="form-label" style="margin:0">Days:</label>
+            <input type="number" id="itin-days" value="5" min="1" max="14" class="form-control" style="width:90px;padding:.5rem .75rem">
+            <button class="btn btn-gold btn-sm" id="itin-btn" onclick="generateItinerary()">✦ Generate with AI</button>
+          </div>
+          <div id="itin-output" class="itinerary-output" style="font-style:italic">Your AI-generated itinerary for {{ profile.destination_city }} will appear here...</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div>
+        <div class="section-title-row"><div class="section-hl">🎯 Top Matches {% if profile %}<span class="tag tag-coral">{{ matches|length }} found</span>{% endif %}</div></div>
+        {% if not profile %}
+          <div class="card"><div class="empty"><div class="e-icon">🗺️</div><h3>Complete your travel profile</h3><p>We need your destination &amp; dates to find your best matches.</p><a href="{{ url_for('profile_setup') }}" class="btn btn-coral mt-2">Create Profile</a></div></div>
+        {% elif matches %}
+          {% for m in matches %}
+          {% set sc = m.score|int %}
+          <div class="match-card">
+            <div class="avatar av-md">{{ m.full_name[0].upper() }}</div>
+            <div class="match-info">
+              <h3>{{ m.full_name }}</h3>
+              <div class="match-meta">{{ m.age }} yrs · {{ m.gender }} · 📍 {{ m.destination_city }}, {{ m.destination_country }}{% if m.travel_date_from %} · 📅 {{ m.travel_date_from }}{% endif %}</div>
+              <div class="match-meta">💰 ${{ "{:,.0f}".format(m.budget_min) }}–${{ "{:,.0f}".format(m.budget_max) }}{% if m.travel_style %} · 🎒 {{ m.travel_style.title() }}{% endif %}{% if m.travel_pace %} · {{ m.travel_pace.title() }} pace{% endif %}</div>
+              <div class="match-reasons">
+                {% for r in m.reasons %}<span class="tag tag-{{ 'mint' if loop.index <= 2 else 'violet' }}">✓ {{ r }}</span>{% endfor %}
+                {% for ci in m.common_interests[:3] %}<span class="tag tag-sky">{{ ci }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="match-actions">
+              <div class="score-ring {{ 'score-high' if sc >= 60 else ('score-mid' if sc >= 35 else 'score-low') }}">{{ sc }}%</div>
+              <a href="{{ url_for('view_profile', uid2=m.id) }}" class="btn btn-ghost btn-sm">View</a>
+              <button class="btn btn-coral btn-sm" onclick="sendRequest({{ m.id }}, this)">👋 Connect</button>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="card"><div class="empty"><div class="e-icon">🔍</div><h3>No matches yet</h3><p>We're building the community! Check back soon.</p></div></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div id="ai-intro-box" class="ai-toast">
+  <div class="mini-label text-violet fw-bold">✦ AI wrote this for you</div>
+  <p id="ai-intro-text" style="font-size:.88rem;color:var(--text2)"></p>
+  <button onclick="document.getElementById('ai-intro-box').style.display='none'" class="btn btn-ghost btn-sm mt-1">Close</button>
+</div>
+{% endblock %}

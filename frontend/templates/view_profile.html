@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ user.full_name }} - TravelBuddy{% endblock %}
+{% block content %}
+<div class="page"><div class="container" style="max-width:900px">
+  <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm mb-3">← Back</a>
+
+  <div class="profile-hero">
+    <div class="avatar av-xl">{{ user.full_name[0].upper() }}</div>
+    <div>
+      <h2 class="heading" style="font-size:1.8rem">{{ user.full_name }}</h2>
+      <p style="color:var(--text2)">{{ user.age }} yrs · {{ user.gender }}{% if user.city or user.country %} · {{ user.city }}{% if user.city and user.country %}, {% endif %}{{ user.country }}{% endif %}</p>
+      {% if user.bio %}<p class="text-muted mt-1" style="max-width:500px">{{ user.bio }}</p>{% endif %}
+      {% if profile and profile.ai_summary %}<div class="ai-intro">✦ {{ profile.ai_summary }}</div>{% endif %}
+      {% if avg_rating %}<div class="mt-1"><span class="text-gold">★ {{ "%.1f"|format(avg_rating) }}</span> <span class="text-muted">({{ reviews|length }} review{{ 's' if reviews|length != 1 }})</span></div>{% endif %}
+    </div>
+    {% if user.id != session.uid %}
+    <div class="actions"><button class="btn btn-coral" onclick="sendRequest({{ user.id }}, this)">👋 Send Buddy Request</button></div>
+    {% endif %}
+  </div>
+
+  {% if profile %}
+  <div class="detail-grid">
+    <div class="card"><div class="card-head"><span>🗺️</span><h3>Trip Details</h3></div>
+      <div class="card-body detail-list">
+        <div><div class="mini-label">Destination</div><div class="fw-bold">📍 {{ profile.destination_city }}, {{ profile.destination_country }}</div></div>
+        <div><div class="mini-label">Dates</div><div>📅 {{ profile.travel_date_from }} → {{ profile.travel_date_to }}</div></div>
+        <div><div class="mini-label">Budget</div><div class="text-gold fw-bold">💰 ${{ "{:,.0f}".format(profile.budget_min) }} – ${{ "{:,.0f}".format(profile.budget_max) }}</div></div>
+        <div><div class="mini-label">Trip Purpose</div><div>{{ profile.trip_purpose.title() if profile.trip_purpose else 'N/A' }}</div></div>
+      </div></div>
+
+    <div class="card"><div class="card-head"><span>⚙️</span><h3>Preferences</h3></div>
+      <div class="card-body detail-list">
+        <div><div class="mini-label">Travel Style</div><span class="tag tag-coral">{{ profile.travel_style.title() if profile.travel_style else 'N/A' }}</span></div>
+        <div><div class="mini-label">Accommodation</div><div>🏨 {{ profile.accommodation_pref.title() if profile.accommodation_pref else 'N/A' }}</div></div>
+        <div><div class="mini-label">Pace · Experience</div><span class="tag tag-violet">{{ profile.travel_pace.title() if profile.travel_pace else 'N/A' }}</span> <span class="tag tag-mint">{{ profile.experience_level.title() if profile.experience_level else 'N/A' }}</span></div>
+        <div><div class="mini-label">Languages</div><div>🌐 {{ profile.languages_spoken or 'N/A' }}</div></div>
+      </div></div>
+
+    <div class="card"><div class="card-head"><span>🌿</span><h3>Lifestyle</h3></div>
+      <div class="card-body detail-list">
+        <div><div class="mini-label">Diet</div><div>🍽️ {{ profile.diet_pref.title() if profile.diet_pref else 'N/A' }}</div></div>
+        <div><div class="mini-label">Smoking</div><div>{{ '🚭 Non-smoker' if profile.smoking_pref == 'no' else ('🚬 Smoker' if profile.smoking_pref == 'yes' else '🚬 Occasionally') }}</div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+          {% if profile.pet_friendly %}<span class="tag tag-mint">🐾 Pet friendly</span>{% endif %}
+          {% if profile.child_friendly %}<span class="tag tag-sky">👶 Child friendly</span>{% endif %}
+          {% if profile.night_owl %}<span class="tag tag-violet">🦉 Night owl</span>{% endif %}
+          {% if profile.early_bird %}<span class="tag tag-gold">🌅 Early bird</span>{% endif %}
+        </div>
+      </div></div>
+
+    <div class="card"><div class="card-head"><span>❤️</span><h3>Interests</h3></div>
+      <div class="card-body">
+        {% if interests %}<div style="display:flex;flex-wrap:wrap;gap:.5rem">{% for i in interests %}<span class="tag tag-violet">{{ i.interest }}</span>{% endfor %}</div>
+        {% else %}<p class="text-muted">No interests listed.</p>{% endif %}
+      </div></div>
+  </div>
+  {% else %}
+  <div class="card"><div class="empty"><div class="e-icon">📝</div><p>This user hasn't completed their travel profile yet.</p></div></div>
+  {% endif %}
+
+  {% if reviews %}
+  <div class="card mt-3"><div class="card-head"><span>⭐</span><h3>Reviews ({{ reviews|length }})</h3></div>
+    <div class="card-body">
+    {% for rev in reviews %}
+      <div class="row-item">
+        <div class="avatar av-sm">{{ rev.reviewer_name[0].upper() }}</div>
+        <div><div class="fw-bold">{{ rev.reviewer_name }}</div>
+          <div class="text-gold" style="font-size:.82rem">{{ '★' * rev.rating }}{{ '☆' * (5 - rev.rating) }}</div>
+          {% if rev.review_text %}<p style="font-size:.88rem;color:var(--text2)">{{ rev.review_text }}</p>{% endif %}</div>
+      </div>
+    {% endfor %}
+    </div></div>
+  {% endif %}
+</div></div>
+
+<div id="ai-intro-box" class="ai-toast">
+  <div class="mini-label text-violet fw-bold">✦ AI wrote this for you</div>
+  <p id="ai-intro-text" style="font-size:.88rem;color:var(--text2)"></p>
+  <button onclick="document.getElementById('ai-intro-box').style.display='none'" class="btn btn-ghost btn-sm mt-1">Close</button>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}TravelBuddy - Never Travel Solo Again{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="eyebrow">✦ AI-Powered Travel Matching</div>
+      <h1>Find Your<br><span class="hl-coral">Perfect</span><br><span class="hl-gold">Travel Buddy</span></h1>
+      <p>Connect with like-minded explorers heading to your destination. Matched across 8 compatibility factors - from budget to travel pace.</p>
+      <div class="hero-cta">
+        <a href="{{ url_for('register') }}" class="btn btn-coral btn-lg">Start Matching Free</a>
+        <a href="{{ url_for('login') }}" class="btn btn-ghost btn-lg">Sign In</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <span class="tag tag-mint mb-2">✦ Live Matches</span>
+        <div class="hero-row"><div class="avatar av-md">A</div><div><div class="pname">Alex R.</div><div class="psub">📍 Bali · Adventure</div></div><div class="score-ring score-high">94%</div></div>
+        <div class="hero-row"><div class="avatar av-md">P</div><div><div class="pname">Priya S.</div><div class="psub">📍 Tokyo · Cultural</div></div><div class="score-ring score-high">88%</div></div>
+        <div class="hero-row"><div class="avatar av-md">L</div><div><div class="pname">Luca B.</div><div class="psub">📍 Bali · Leisure</div></div><div class="score-ring score-mid">72%</div></div>
+        <div class="text-muted mt-2">Matched on: destination · budget · style · interests</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div class="text-center">
+      <h2 class="heading" style="font-size:2rem">Why TravelBuddy?</h2>
+      <p style="color:var(--text2)">Smart technology meets genuine human connection</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🎯</div><h3>Smart Matching</h3><p>An 8-factor scoring algorithm ranks travelers by real compatibility.</p></div>
+      <div class="feat-card"><div class="feat-icon">🗺️</div><h3>AI Itinerary Builder</h3><p>Generate a day-by-day plan for any destination in one click.</p></div>
+      <div class="feat-card"><div class="feat-icon">💡</div><h3>Travel Advice</h3><p>Ask AI about safety, budget and hidden gems for your trip.</p></div>
+      <div class="feat-card"><div class="feat-icon">👥</div><h3>Rich Profiles</h3><p>20+ preference fields: style, diet, pace, language and lifestyle.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-bar">
+  <div class="container"><div class="grid">
+    <div><div class="big text-coral">8</div><div class="text-muted">Match factors</div></div>
+    <div><div class="big text-gold">13</div><div class="text-muted">Database tables</div></div>
+    <div><div class="big text-mint">AI</div><div class="text-muted">LLaMA 3.3 via Groq</div></div>
+    <div><div class="big text-violet">Free</div><div class="text-muted">To get started</div></div>
+  </div></div>
+</section>
+
+<section style="padding:5rem 2rem;text-align:center">
+  <h2 class="heading" style="font-size:2.2rem;margin-bottom:.75rem">Ready to explore the world?</h2>
+  <p style="color:var(--text2);margin-bottom:2rem">Join solo travelers who found their perfect companions</p>
+  <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">Create Free Profile →</a>
+</section>
+{% endblock %}
