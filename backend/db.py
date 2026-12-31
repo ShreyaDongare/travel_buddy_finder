@@ -29,7 +29,7 @@ def q(conn, sql, args=None, one=False, commit=False):
             return cur.lastrowid
         return cur.fetchone() if one else cur.fetchall()
     except Error as e:
-        print(f"Query error: {e}\n  SQL : {sql}\n  Args: {args}")
+        print(f"Query error: {e.errno}")
         raise
     finally:
         cur.close()
