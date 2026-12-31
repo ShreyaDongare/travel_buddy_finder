@@ -1,5 +1,5 @@
 import mysql.connector
-from config import Config
+from backend.config import Config
 
 env_file = Config.FRONTEND_DIR.parent / ".env"
 print("Looking for .env at:", env_file, "| found:", env_file.exists())

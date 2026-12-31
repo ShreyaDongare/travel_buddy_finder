@@ -3,7 +3,7 @@
 Destination 30 | Date overlap 20 | Budget 15 | Interests 15
 Travel style 10 | Pace 5 | Accommodation 5 | Experience 5
 """
-from db import q
+from backend.db import q
 
 
 def score_pair(me, other, my_interests, other_interests):

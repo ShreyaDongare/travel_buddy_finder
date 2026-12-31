@@ -11,10 +11,10 @@ from flask import (Flask, flash, jsonify, redirect, render_template, request,
                    session, url_for)
 from mysql.connector import Error
 
-from ai_service import ask_ai
-from config import Config
-from db import get_connection, q
-from matching import compute_matches
+from backend.ai_service import ask_ai
+from backend.config import Config
+from backend.db import get_connection, q
+from backend.matching import compute_matches
 
 app = Flask(
     __name__,

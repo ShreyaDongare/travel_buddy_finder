@@ -1,7 +1,7 @@
 """AI helper - talks to the Groq API (free tier, OpenAI-compatible endpoint)."""
 import requests
 
-from config import Config
+from backend.config import Config
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 SYSTEM_PROMPT = "You are TravelBuddy AI, a friendly and knowledgeable travel assistant."
